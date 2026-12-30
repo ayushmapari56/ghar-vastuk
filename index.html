@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>सस्नेह निमंत्रण | वास्तुशांती व सत्यनारायण महापूजा</title>
+  <meta name="description" content="वास्तुशांती व सत्यनारायण महापूजा - सस्नेह निमंत्रण पत्रिका" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700&family=Yatra+One&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --wood-dark: #1d0e07;
+      --wood-mid: #3a1f10;
+      --wood-light: #56301a;
+      --deep-red: #8f1414;
+      --maroon: #4f0c0c;
+      --gold-light: #f8df8b;
+      --gold-mid: #cfa035;
+      --gold-dark: #7a5410;
+      --parchment-top: #f8e8c1;
+      --parchment-mid: #f2d99f;
+      --parchment-edge: #d8b26e;
+      --ink: #2c140c;
+      --font-heading: 'Yatra One', serif;
+      --font-body: 'Noto Serif Devanagari', serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.08) 0px,
+          rgba(0, 0, 0, 0.08) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        radial-gradient(circle at 50% 25%, var(--wood-light) 0%, var(--wood-mid) 45%, var(--wood-dark) 100%);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 10px 36px;
+    }
+
+    body.is-open {
+      justify-content: flex-start;
+      padding-top: 20px;
+    }
+
+    /* ======================================================================
+       FALLING FLOWER PETALS (BEHIND SCROLL & TEXT)
+       ====================================================================== */
+    #petals-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -24px;
+      border-radius: 75% 15% 75% 15%;
+      opacity: 0;
+      animation: petalFall linear forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes petalFall {
+      0% {
+        transform: translate3d(0, -10px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.72;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate3d(var(--drift, 36px), 104vh, 0) rotate(var(--spin, 280deg));
+        opacity: 0;
+      }
+    }
+
+    /* ======================================================================
+       DISCREET MUSIC TOGGLE (VISIBLE AFTER OPENING)
+       ====================================================================== */
+    .music-toggle {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold-mid);
+      background: rgba(29, 14, 7, 0.9);
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .music-toggle.visible {
+      display: inline-flex;
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .music-bars span {
+      width: 2.5px;
+      height: 4px;
+      background: var(--gold-light);
+      border-radius: 2px;
+    }
+
+    .music-toggle.playing .music-bars span {
+      animation: eqBar 0.8s ease-in-out infinite alternate;
+    }
+    .music-toggle.playing .music-bars span:nth-child(2) { animation-delay: 0.16s; }
+    .music-toggle.playing .music-bars span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes eqBar {
+      from { height: 4px; }
+      to { height: 12px; }
+    }
+
+    /* ======================================================================
+       3-PART SCROLL WRAPPER
+       ====================================================================== */
+    .scroll-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-width: 0;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.6s ease;
+    }
+
+    .scroll-stage.closed {
+      cursor: pointer;
+    }
+
+    /* ======================================================================
+       PART 1 & PART 3: GOLDEN ROLLERS (FIXED ASPECT, NEVER DISTORTED)
+       ====================================================================== */
+    .scroll-roller {
+      position: relative;
+      z-index: 14;
+      width: 100%;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+      user-select: none;
+    }
+
+    .roller-cap {
+      width: 26px;
+      height: 38px;
+      flex-shrink: 0;
+      background: linear-gradient(
+        180deg,
+        #5e3e09 0%,
+        #cfa035 22%,
+        #fae294 45%,
+        #b68221 75%,
+        #4a2f06 100%
+      );
+      border: 1px solid #3c2505;
+    }
+
+    .roller-cap.left {
+      border-radius: 10px 3px 3px 10px;
+      margin-right: -2px;
+      box-shadow: inset -3px 0 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .roller-cap.right {
+      border-radius: 3px 10px 10px 3px;
+      margin-left: -2px;
+      box-shadow: inset 3px 0 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .roller-bar {
+      position: relative;
+      flex: 1;
+      height: 44px;
+      border-radius: 16px;
+      background: linear-gradient(
+        180deg,
+        #8a6116 0%,
+        #e5bc5c 18%,
+        #fcf0c2 44%,
+        #d4a23b 76%,
+        #6e4a0d 100%
+      );
+      border-top: 1px solid #fff7d6;
+      border-bottom: 2px solid #4c3108;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+
+    .roller-ring {
+      width: 8px;
+      height: 44px;
+      background: linear-gradient(
+        180deg,
+        #5c3c09 0%,
+        #f8df8b 45%,
+        #8a5d13 100%
+      );
+      border-left: 1px solid rgba(70, 42, 6, 0.6);
+      border-right: 1px solid rgba(70, 42, 6, 0.6);
+      opacity: 0.85;
+    }
+
+    /* ======================================================================
+       RED RIBBON & TAP PROMPT (CLOSED STATE)
+       ====================================================================== */
+    .ribbon-overlay {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: 88%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .ribbon-band {
+      width: 100%;
+      padding: 9px 14px;
+      background: linear-gradient(90deg, #630b0b 0%, #9c1616 50%, #630b0b 100%);
+      border-top: 1.5px solid var(--gold-light);
+      border-bottom: 1.5px solid var(--gold-light);
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .ribbon-prompt {
+      color: #fff3d1;
+      font-family: var(--font-heading);
+      font-size: clamp(0.95rem, 4vw, 1.15rem);
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .scroll-stage.is-opening .ribbon-overlay,
+    .scroll-stage.is-open .ribbon-overlay {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    /* ======================================================================
+       PART 2: PARCHMENT BODY (UNROLLS SMOOTHLY IN 1.5s)
+       ====================================================================== */
+    .parchment-body {
+      position: relative;
+      z-index: 10;
+      width: calc(100% - 28px);
+      min-width: 0;
+      margin: -8px 0;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(255, 250, 232, 0.65) 0%, transparent 65%),
+        linear-gradient(180deg, var(--parchment-top) 0%, var(--parchment-mid) 55%, var(--parchment-edge) 100%);
+      box-shadow:
+        inset 14px 0 22px -12px rgba(105, 62, 16, 0.55),
+        inset -14px 0 22px -12px rgba(105, 62, 16, 0.55),
+        inset 0 16px 20px -12px rgba(90, 50, 12, 0.45),
+        inset 0 -16px 20px -12px rgba(90, 50, 12, 0.45),
+        0 14px 32px rgba(0, 0, 0, 0.55);
+      border-left: 2px solid rgba(145, 96, 36, 0.55);
+      border-right: 2px solid rgba(145, 96, 36, 0.55);
+
+      /* Closed state: 0 height so rollers touch */
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition:
+        max-height 1.5s cubic-bezier(0.22, 1, 0.36, 1),
+        padding-top 1.5s cubic-bezier(0.22, 1, 0.36, 1),
+        padding-bottom 1.5s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.65s ease;
+    }
+
+    .scroll-stage.is-opening .parchment-body,
+    .scroll-stage.is-open .parchment-body {
+      max-height: 2200px;
+      padding-top: 28px;
+      padding-bottom: 28px;
+      opacity: 1;
+    }
+
+    /* Once unrolled, remove max-height cap so long content never clips */
+    .scroll-stage.is-open .parchment-body {
+      max-height: none;
+      overflow: visible;
+    }
+
+    /* Decorative Inner Gold Border Frame */
+    .parchment-frame {
+      width: 92%;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 16px 8px;
+      border: 1.5px solid rgba(143, 20, 20, 0.28);
+      outline: 1px solid rgba(207, 160, 53, 0.45);
+      outline-offset: 4px;
+      border-radius: 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Staggered Section Fade-In */
+    .section-item {
+      width: 94%;
+      max-width: 96%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .scroll-stage.is-open .section-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scroll-stage.is-open .section-item:nth-child(1)  { transition-delay: 0.05s; }
+    .scroll-stage.is-open .section-item:nth-child(2)  { transition-delay: 0.18s; }
+    .scroll-stage.is-open .section-item:nth-child(3)  { transition-delay: 0.30s; }
+    .scroll-stage.is-open .section-item:nth-child(4)  { transition-delay: 0.42s; }
+    .scroll-stage.is-open .section-item:nth-child(5)  { transition-delay: 0.54s; }
+    .scroll-stage.is-open .section-item:nth-child(6)  { transition-delay: 0.66s; }
+    .scroll-stage.is-open .section-item:nth-child(7)  { transition-delay: 0.78s; }
+    .scroll-stage.is-open .section-item:nth-child(8)  { transition-delay: 0.88s; }
+    .scroll-stage.is-open .section-item:nth-child(9)  { transition-delay: 0.98s; }
+    .scroll-stage.is-open .section-item:nth-child(10) { transition-delay: 1.08s; }
+
+    /* ======================================================================
+       TYPOGRAPHY & CONTENT ELEMENTS (IN EXACT ORDER)
+       ====================================================================== */
+    .ganesh-namah {
+      font-family: var(--font-heading);
+      font-size: clamp(0.98rem, 3.8vw, 1.15rem);
+      color: var(--maroon);
+      letter-spacing: 0.02em;
+    }
+
+    .ganesh-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .ganesh-img {
+      width: clamp(110px, 34vw, 150px);
+      height: auto;
+      display: block;
+      mix-blend-mode: multiply;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 62%, transparent 98%);
+      mask-image: radial-gradient(ellipse at center, #000 62%, transparent 98%);
+    }
+
+    .shloka-verse {
+      font-size: clamp(0.8rem, 3.1vw, 0.96rem);
+      font-weight: 600;
+      color: var(--maroon);
+      line-height: 1.6;
+    }
+
+    .sasneh-label {
+      font-family: var(--font-heading);
+      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+      color: var(--deep-red);
+      padding-top: 2px;
+    }
+
+    .main-heading {
+      font-family: var(--font-heading);
+      font-size: clamp(1.42rem, 6vw, 2.2rem);
+      line-height: 1.24;
+      color: var(--deep-red);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .shubh-message {
+      font-size: clamp(0.92rem, 3.5vw, 1.04rem);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .ornament-rule {
+      width: 72%;
+      height: 1.5px;
+      margin: 2px auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+    }
+
+    .detail-line {
+      font-size: clamp(0.92rem, 3.5vw, 1.04rem);
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .detail-label {
+      font-weight: 700;
+      color: var(--maroon);
+    }
+
+    .venue-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .map-btn {
+      display: inline-block;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--deep-red) 0%, var(--maroon) 100%);
+      border: 1.5px solid var(--gold-mid);
+      color: #fff4d4;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(79, 12, 12, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .map-btn:active {
+      transform: scale(0.96);
+    }
+
+    .nimantrak-line {
+      font-family: var(--font-heading);
+      font-size: clamp(1.02rem, 4vw, 1.25rem);
+      color: var(--maroon);
+      padding-top: 4px;
+    }
+
+    @media (max-width: 400px) {
+      .roller-cap {
+        width: 20px;
+      }
+      .parchment-body {
+        width: calc(100% - 22px);
+      }
+      .parchment-frame {
+        width: 94%;
+        padding: 14px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Falling Petals Layer (kept behind the scroll & text) -->
+  <div id="petals-layer" aria-hidden="true"></div>
+
+  <!-- Discreet Marathi Music Toggle -->
+  <button id="music-toggle" class="music-toggle" type="button" aria-label="संगीत चालू किंवा बंद करा">
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span id="music-label">संगीत</span>
+  </button>
+
+  <!-- ====================================================================
+       3-PART SCROLL: TOP ROLLER + PARCHMENT BODY + BOTTOM ROLLER
+       ==================================================================== -->
+  <main id="scroll-stage" class="scroll-stage closed" role="button" tabindex="0" aria-label="निमंत्रण उघडण्यासाठी टॅप करा">
+    <!-- PART 1: TOP ROLLER -->
+    <div class="scroll-roller top-roller" aria-hidden="true">
+      <div class="roller-cap left"></div>
+      <div class="roller-bar">
+        <span class="roller-ring"></span>
+        <span class="roller-ring"></span>
+      </div>
+      <div class="roller-cap right"></div>
+    </div>
+
+    <!-- RED RIBBON OVER TOUCHING ROLLERS (DISAPPEARS ON TAP) -->
+    <div class="ribbon-overlay">
+      <div class="ribbon-band">
+        <span class="ribbon-prompt">निमंत्रण उघडण्यासाठी टॅप करा</span>
+      </div>
+    </div>
+
+    <!-- PART 2: PARCHMENT BODY -->
+    <section class="parchment-body" aria-label="निमंत्रण पत्रिका">
+      <div class="parchment-frame">
+        <p class="section-item ganesh-namah">।। ॐ श्री गणेशाय नमः ।।</p>
+
+        <div class="section-item ganesh-wrap">
+          <img src="ganesh.png" alt="श्री गणेश" class="ganesh-img" />
+        </div>
+
+        <p class="section-item shloka-verse">
+          वक्रतुंड महाकाय सूर्यकोटि समप्रभ ।<br />
+          निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ।।
+        </p>
+
+        <p class="section-item sasneh-label">सस्नेह निमंत्रण</p>
+
+        <h1 class="section-item main-heading" id="event-heading">
+          वास्तुशांती व सत्यनारायण महापूजा
+        </h1>
+
+        <p class="section-item shubh-message">
+          नव्या वास्तूचा मंगलमय शुभारंभ.<br />
+          घरात सुख, शांती आणि समृद्धी नांदावी.
+        </p>
+
+        <div class="section-item">
+          <div class="ornament-rule" aria-hidden="true"></div>
+          <p class="detail-line" style="margin-top: 10px;">
+            <span class="detail-label">दिनांक:</span>
+            <span id="event-date">०६ फेब्रुवारी २०२६, शुक्रवार</span>
+          </p>
+        </div>
+
+        <p class="section-item detail-line">
+          <span class="detail-label">वेळ:</span>
+          <span id="event-time">सकाळी ०९:०० ते दुपारी ०२:००</span>
+        </p>
+
+        <div class="section-item venue-block">
+          <p class="detail-line">
+            <span class="detail-label">स्थळ:</span>
+            <span id="event-address">ओम रेसिडेन्सी, फ्लॅट नं. बी-२०१, मांगडेवाडी, कात्रज, पुणे - ४११०४६</span>
+          </p>
+          <a
+            id="map-link"
+            class="map-btn"
+            href="https://maps.google.com/?q=Om+Residency+Mangdewadi+Katraj+Pune+411046"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Map
+          </a>
+        </div>
+
+        <p class="section-item nimantrak-line">
+          निमंत्रक: <span id="family-name">समस्त माळवदकर परिवार</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- PART 3: BOTTOM ROLLER -->
+    <div class="scroll-roller bottom-roller" aria-hidden="true">
+      <div class="roller-cap left"></div>
+      <div class="roller-bar">
+        <span class="roller-ring"></span>
+        <span class="roller-ring"></span>
+      </div>
+      <div class="roller-cap right"></div>
+    </div>
+  </main>
+
+  <script>
+    /* ====================================================================
+       INVITATION DATA (EDIT HERE TO CUSTOMIZE)
+       ==================================================================== */
+    const INVITATION_DATA = {
+      date: '०६ फेब्रुवारी २०२६, शुक्रवार',
+      time: 'सकाळी ०९:०० ते दुपारी ०२:००',
+      address: 'ओम रेसिडेन्सी, फ्लॅट नं. बी-२०१, मांगडेवाडी, कात्रज, पुणे - ४११०४६',
+      mapLink: 'https://maps.google.com/?q=Om+Residency+Mangdewadi+Katraj+Pune+411046',
+      familyName: 'समस्त माळवदकर परिवार'
+    };
+
+    document.getElementById('event-date').textContent = INVITATION_DATA.date;
+    document.getElementById('event-time').textContent = INVITATION_DATA.time;
+    document.getElementById('event-address').textContent = INVITATION_DATA.address;
+    document.getElementById('map-link').href = INVITATION_DATA.mapLink;
+    document.getElementById('family-name').textContent = INVITATION_DATA.familyName;
+
+    /* ====================================================================
+       MARATHI DEVOTIONAL INSTRUMENTAL (RAGA BHUPALI + TANPURA)
+       ==================================================================== */
+    class MarathiMusic {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.playing = false;
+        this.timer = null;
+        this.step = 0;
+        this.notes = {
+          SaL: 138.59, PaL: 207.65, DhaL: 233.08,
+          Sa: 277.18, Re: 311.13, Ga: 349.23, Pa: 415.30, Dha: 466.16, SaH: 554.37
+        };
+        this.melody = [
+          ['Sa', 650], ['Re', 550], ['Ga', 750], ['Pa', 800],
+          ['Ga', 550], ['Re', 550], ['Sa', 900], [null, 350],
+          ['Ga', 600], ['Pa', 600], ['Dha', 750], ['SaH', 950],
+          ['Dha', 550], ['Pa', 650], ['Ga', 850], [null, 300],
+          ['SaH', 650], ['Dha', 550], ['Pa', 600], ['Ga', 650],
+          ['Re', 550], ['Ga', 550], ['Pa', 750], [null, 300],
+          ['Ga', 550], ['Re', 550], ['Sa', 700], ['DhaL', 650],
+          ['Sa', 1200], [null, 500]
+        ];
+      }
+
+      start() {
+        if (this.playing) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.22;
+          this.master.connect(this.ctx.destination);
+          this.startDrone();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.playing = true;
+        this.nextNote();
+      }
+
+      pause() {
+        this.playing = false;
+        if (this.timer) {
+          clearTimeout(this.timer);
+          this.timer = null;
+        }
+        if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
+      }
+
+      toggle() {
+        if (this.playing) this.pause();
+        else this.start();
+        return this.playing;
+      }
+
+      startDrone() {
+        [this.notes.SaL, this.notes.PaL, this.notes.Sa].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = i === 1 ? 'triangle' : 'sawtooth';
+          osc.frequency.value = freq;
+          filter.type = 'lowpass';
+          filter.frequency.value = 460;
+          gain.gain.value = i === 0 ? 0.08 : 0.04;
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.master);
+          osc.start();
+        });
+      }
+
+      playTone(freq, ms) {
+        if (!this.ctx || !freq) return;
+        const now = this.ctx.currentTime;
+        const dur = ms / 1000;
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+
+        o1.type = 'triangle';
+        o1.frequency.setValueAtTime(freq, now);
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(freq * 2, now);
+        g2.gain.value = 0.2;
+
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.3, now + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.45);
+
+        o1.connect(g);
+        o2.connect(g2);
+        g2.connect(g);
+        g.connect(this.master);
+
+        o1.start(now);
+        o2.start(now);
+        o1.stop(now + dur + 0.5);
+        o2.stop(now + dur + 0.5);
+      }
+
+      nextNote() {
+        if (!this.playing) return;
+        const [name, dur] = this.melody[this.step];
+        if (name && this.notes[name]) this.playTone(this.notes[name], dur);
+        this.step = (this.step + 1) % this.melody.length;
+        this.timer = setTimeout(() => this.nextNote(), dur);
+      }
+    }
+
+    /* ====================================================================
+       FALLING PETALS (FEW, GENTLE, NEVER COVERING TEXT)
+       ==================================================================== */
+    let petalTimer = null;
+    function spawnPetal() {
+      const layer = document.getElementById('petals-layer');
+      if (!layer) return;
+      const p = document.createElement('span');
+      p.className = 'petal';
+      const colors = ['#f59e0b', '#fbbf24', '#e11d48', '#fb7185'];
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.left = `${Math.random() * 100}vw`;
+      const size = 9 + Math.random() * 6;
+      p.style.width = `${size}px`;
+      p.style.height = `${size * 1.25}px`;
+      const dur = 7 + Math.random() * 5;
+      p.style.animationDuration = `${dur}s`;
+      p.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+      p.style.setProperty('--spin', `${180 + Math.random() * 280}deg`);
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), dur * 1000);
+    }
+
+    function startPetals() {
+      if (petalTimer) return;
+      for (let i = 0; i < 4; i++) setTimeout(spawnPetal, i * 350);
+      petalTimer = setInterval(spawnPetal, 1400);
+    }
+
+    /* ====================================================================
+       OPENING INTERACTION
+       ==================================================================== */
+    const stage = document.getElementById('scroll-stage');
+    const musicBtn = document.getElementById('music-toggle');
+    const musicLabel = document.getElementById('music-label');
+    const music = new MarathiMusic();
+    let opened = false;
+
+    function updateMusicBtn(isPlaying) {
+      musicBtn.classList.toggle('playing', isPlaying);
+      musicLabel.textContent = isPlaying ? 'संगीत चालू' : 'संगीत बंद';
+    }
+
+    function openScroll() {
+      if (opened) return;
+      opened = true;
+
+      stage.classList.remove('closed');
+      stage.removeAttribute('role');
+      stage.removeAttribute('tabindex');
+      stage.classList.add('is-opening');
+      document.body.classList.add('is-open');
+
+      music.start();
+      musicBtn.classList.add('visible');
+      updateMusicBtn(true);
+
+      // After 1.5s unroll completes, fade in sections and start petals
+      setTimeout(() => {
+        stage.classList.remove('is-opening');
+        stage.classList.add('is-open');
+        startPetals();
+      }, 1450);
+    }
+
+    stage.addEventListener('click', (e) => {
+      if (opened) return;
+      openScroll();
+    });
+
+    stage.addEventListener('keydown', (e) => {
+      if (!opened && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        openScroll();
+      }
+    });
+
+    musicBtn.addEventListener('click', () => {
+      updateMusicBtn(music.toggle());
+    });
+
+    if (window.location.search.includes('open=1')) {
+      opened = true;
+      stage.classList.remove('closed');
+      stage.classList.add('is-open');
+      document.body.classList.add('is-open');
+    }
+  </script>
+</body>
+</html>
