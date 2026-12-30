@@ -21,6 +21,8 @@
       --ink: #2c140c;
       --font-heading: 'Yatra One', serif;
       --font-body: 'Noto Serif Devanagari', serif;
+      --open-duration: 3.5s;
+      --open-ease: cubic-bezier(0.45, 0, 0.2, 1);
     }
 
     *,
@@ -40,29 +42,16 @@
       min-height: 100dvh;
       font-family: var(--font-body);
       color: var(--ink);
-      /* Dark wood with soft warm light in the centre */
+      /* Warm brown background with dark vignette */
       background:
-        radial-gradient(circle at 50% 44%, rgba(145, 84, 38, 0.38) 0%, rgba(48, 23, 11, 0.72) 52%, rgba(16, 7, 3, 0.96) 100%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(0, 0, 0, 0.1) 0px,
-          rgba(0, 0, 0, 0.1) 2px,
-          transparent 2px,
-          transparent 14px
-        ),
-        #231108;
+        radial-gradient(circle at 50% 46%, #5c3218 0%, #381c0b 48%, #120703 100%);
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 0 40px;
-    }
-
-    body.is-open {
-      justify-content: flex-start;
-      padding-top: 22px;
+      padding: 20px 0 36px;
     }
 
     /* ======================================================================
@@ -154,7 +143,7 @@
     }
 
     /* ======================================================================
-       REAL-IMAGE 3-PART SCROLL: top.png + paper.png + bottom.png
+       SCROLL WRAPPER (SCALE 0.96 -> 1 OVER 3.5s)
        ====================================================================== */
     .scroll-wrapper {
       position: relative;
@@ -163,31 +152,73 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.68));
+      --half-h: 280px;
+      transform: scale(0.96);
+      transform-origin: center center;
+      transition: transform var(--open-duration) var(--open-ease);
+      will-change: transform;
+      opacity: 0;
+    }
+
+    .scroll-wrapper.is-ready {
+      opacity: 1;
     }
 
     .scroll-wrapper.closed {
       cursor: pointer;
     }
 
+    .scroll-wrapper.is-opening,
+    .scroll-wrapper.is-open {
+      transform: scale(1);
+    }
+
+    /* ======================================================================
+       ROLLERS (TRANSLATED FROM CENTRE OUTWARDS OVER 3.5s)
+       ====================================================================== */
+    .roller-box {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      flex-shrink: 0;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform;
+      transition: transform var(--open-duration) var(--open-ease);
+    }
+
+    .top-roller {
+      transform: translateY(var(--half-h));
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+    }
+
+    .bottom-roller {
+      transform: translateY(calc(var(--half-h) * -1));
+      filter: drop-shadow(0 -8px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6));
+    }
+
+    .scroll-wrapper.is-opening .top-roller,
+    .scroll-wrapper.is-open .top-roller,
+    .scroll-wrapper.is-opening .bottom-roller,
+    .scroll-wrapper.is-open .bottom-roller {
+      transform: translateY(0);
+    }
+
     .roller-img {
       display: block;
       width: 100%;
       height: auto;
-      flex-shrink: 0;
-      user-select: none;
-      pointer-events: none;
     }
 
     /* ======================================================================
-       THIN RED SILK RIBBON & WAX SEAL (WHERE ROLLERS MEET)
+       THIN RED SILK RIBBON & WAX SEAL (IN THE CENTRE WHEN CLOSED)
        ====================================================================== */
     .silk-tie {
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      z-index: 20;
+      z-index: 25;
       width: 94%;
       display: flex;
       align-items: center;
@@ -202,12 +233,7 @@
       right: 0;
       height: 10px;
       border-radius: 3px;
-      background: linear-gradient(
-        180deg,
-        #b82222 0%,
-        #8c0e0e 45%,
-        #5e0707 100%
-      );
+      background: linear-gradient(180deg, #b82222 0%, #8c0e0e 45%, #5e0707 100%);
       box-shadow:
         0 2px 6px rgba(0, 0, 0, 0.55),
         inset 0 1px 1px rgba(255, 195, 195, 0.35);
@@ -244,60 +270,93 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
 
-    .scroll-wrapper.is-fading .silk-tie,
+    .scroll-wrapper.is-opening .silk-tie,
     .scroll-wrapper.is-open .silk-tie {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.88);
+      transform: translate(-50%, -50%) scale(0.86);
     }
 
     /* Gently pulsing tap text below closed scroll */
     .tap-hint {
-      position: relative;
-      z-index: 10;
-      margin-top: 18px;
+      position: fixed;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: 90%;
       color: var(--gold-light);
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       letter-spacing: 0.02em;
       text-align: center;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
       animation: gentlePulse 2.2s ease-in-out infinite;
       transition: opacity 0.35s ease;
       cursor: pointer;
     }
 
     .tap-hint.hidden-hint {
+      animation: none;
       opacity: 0;
+      display: none;
       pointer-events: none;
-      height: 0;
-      margin: 0;
-      overflow: hidden;
     }
 
     @keyframes gentlePulse {
       0%, 100% {
         opacity: 0.62;
-        transform: scale(1);
       }
       50% {
         opacity: 1;
-        transform: scale(1.03);
       }
     }
 
     /* ======================================================================
-       MIDDLE PAPER BODY (paper.png, GROWS FROM 0 IN 1.8s ease-in-out)
+       PAPER BODY (REVEALED FROM CENTRE OUTWARDS WITH clip-path ONLY)
        ====================================================================== */
     .paper-body {
+      position: relative;
+      z-index: 10;
       width: 100%;
-      height: 0;
-      overflow: hidden;
       background-image: url('paper.png');
       background-size: 100% 100%;
       background-repeat: no-repeat;
-      transition: height 1.8s ease-in-out;
+      clip-path: inset(50% 0 50% 0);
+      transition: clip-path var(--open-duration) var(--open-ease);
+      will-change: clip-path;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
     }
 
+    /* Soft shadow under top roller and above bottom roller */
+    .paper-body::before,
+    .paper-body::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .paper-body::before {
+      top: 0;
+      background: linear-gradient(180deg, rgba(28, 12, 4, 0.48) 0%, transparent 100%);
+    }
+
+    .paper-body::after {
+      bottom: 0;
+      background: linear-gradient(0deg, rgba(28, 12, 4, 0.45) 0%, transparent 100%);
+    }
+
+    .scroll-wrapper.is-opening .paper-body,
+    .scroll-wrapper.is-open .paper-body {
+      clip-path: inset(0% 0 0% 0);
+    }
+
+    /* Text stays hidden until scroll is fully open, then fades in over 0.8s */
     .paper-inner {
+      position: relative;
+      z-index: 3;
       width: 100%;
       padding: 28px 18% 32px;
       text-align: center;
@@ -305,34 +364,20 @@
       flex-direction: column;
       align-items: center;
       gap: 11px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
     }
 
-    /* Section-by-section fade-in after unroll */
+    .scroll-wrapper.show-content .paper-inner {
+      opacity: 1;
+    }
+
     .section-item {
       width: 100%;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.55s ease, transform 0.55s ease;
     }
-
-    .scroll-wrapper.show-content .section-item {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .scroll-wrapper.show-content .section-item:nth-child(1)  { transition-delay: 0.05s; }
-    .scroll-wrapper.show-content .section-item:nth-child(2)  { transition-delay: 0.16s; }
-    .scroll-wrapper.show-content .section-item:nth-child(3)  { transition-delay: 0.27s; }
-    .scroll-wrapper.show-content .section-item:nth-child(4)  { transition-delay: 0.38s; }
-    .scroll-wrapper.show-content .section-item:nth-child(5)  { transition-delay: 0.49s; }
-    .scroll-wrapper.show-content .section-item:nth-child(6)  { transition-delay: 0.60s; }
-    .scroll-wrapper.show-content .section-item:nth-child(7)  { transition-delay: 0.71s; }
-    .scroll-wrapper.show-content .section-item:nth-child(8)  { transition-delay: 0.82s; }
-    .scroll-wrapper.show-content .section-item:nth-child(9)  { transition-delay: 0.93s; }
-    .scroll-wrapper.show-content .section-item:nth-child(10) { transition-delay: 1.04s; }
 
     /* ======================================================================
-       TYPOGRAPHY & CONTENT ELEMENTS (EXACT ORDER)
+       TYPOGRAPHY & CONTENT ELEMENTS
        ====================================================================== */
     .ganesh-namah {
       font-family: var(--font-heading);
@@ -437,7 +482,7 @@
   </style>
 </head>
 <body>
-  <!-- Falling Petals Layer (behind scroll & text) -->
+  <!-- Falling Petals Layer -->
   <div id="petals-layer" aria-hidden="true"></div>
 
   <!-- Background Song (place shree-ganeshay.mp3 in this folder) -->
@@ -455,7 +500,9 @@
        3-PART REAL IMAGE SCROLL: top.png + paper.png + bottom.png
        ==================================================================== -->
   <main id="scroll-wrapper" class="scroll-wrapper closed" role="button" tabindex="0" aria-label="निमंत्रण उघडण्यासाठी टॅप करा">
-    <img src="top.png" class="roller-img" alt="" aria-hidden="true" />
+    <div class="roller-box top-roller" aria-hidden="true">
+      <img src="top.png" class="roller-img" alt="" />
+    </div>
 
     <!-- Thin red silk ribbon & wax seal where rollers meet -->
     <div class="silk-tie" aria-hidden="true">
@@ -465,7 +512,7 @@
       </div>
     </div>
 
-    <!-- Middle Parchment (paper.png) -->
+    <!-- Middle Parchment (paper.png, revealed via clip-path from centre) -->
     <section id="paper-body" class="paper-body" aria-label="निमंत्रण पत्रिका">
       <div id="paper-inner" class="paper-inner">
         <p class="section-item ganesh-namah">।। ॐ श्री गणेशाय नमः ।।</p>
@@ -525,7 +572,9 @@
       </div>
     </section>
 
-    <img src="bottom.png" class="roller-img" alt="" aria-hidden="true" />
+    <div class="roller-box bottom-roller" aria-hidden="true">
+      <img src="bottom.png" class="roller-img" alt="" />
+    </div>
   </main>
 
   <p id="tap-hint" class="tap-hint">निमंत्रण उघडण्यासाठी टॅप करा</p>
@@ -546,7 +595,7 @@
     document.getElementById('family-name').textContent = INVITATION_DATA.familyName;
 
     /* ====================================================================
-       DEVOTIONAL INSTRUMENTAL FALLBACK (WHEN MP3 IS NOT PRESENT)
+       DEVOTIONAL INSTRUMENTAL FALLBACK
        ==================================================================== */
     class MarathiMusic {
       constructor() {
@@ -688,19 +737,51 @@
     }
 
     /* ====================================================================
-       SCROLL OPENING CHOREOGRAPHY
+       PRELOAD ALL SCROLL IMAGES & SYNCHRONIZED 3.5s UNROLL
        ==================================================================== */
     const wrapper = document.getElementById('scroll-wrapper');
     const paperBody = document.getElementById('paper-body');
-    const paperInner = document.getElementById('paper-inner');
     const tapHint = document.getElementById('tap-hint');
     const musicBtn = document.getElementById('music-toggle');
     const musicLabel = document.getElementById('music-label');
     const bgAudio = document.getElementById('bg-audio');
     const music = new MarathiMusic();
 
+    let assetsReady = false;
     let opened = false;
     let usingMp3 = false;
+
+    function syncPaperOffset() {
+      const h = paperBody.offsetHeight;
+      wrapper.style.setProperty('--half-h', (h / 2) + 'px');
+    }
+
+    function preloadImages(urls) {
+      return Promise.all(
+        urls.map(
+          (src) =>
+            new Promise((resolve) => {
+              const img = new Image();
+              img.onload = resolve;
+              img.onerror = resolve;
+              img.src = src;
+            })
+        )
+      );
+    }
+
+    preloadImages(['top.png', 'paper.png', 'bottom.png', 'ganesh.png']).then(() => {
+      syncPaperOffset();
+      // Reveal scroll only after geometry & images are ready
+      requestAnimationFrame(() => {
+        wrapper.classList.add('is-ready');
+        assetsReady = true;
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (!opened) syncPaperOffset();
+    });
 
     function updateMusicBtn(isPlaying) {
       musicBtn.classList.toggle('playing', isPlaying);
@@ -742,46 +823,36 @@
     }
 
     function openScroll() {
-      if (opened) return;
+      if (!assetsReady || opened) return;
       opened = true;
 
-      // 1. Seal & ribbon fade out
+      syncPaperOffset();
       wrapper.classList.remove('closed');
       wrapper.removeAttribute('role');
       wrapper.removeAttribute('tabindex');
-      wrapper.classList.add('is-fading');
       tapHint.classList.add('hidden-hint');
 
       startAudio();
       musicBtn.classList.add('visible');
 
-      // 2. Paper height grows from 0 over 1.8s ease-in-out, pushing rollers apart
-      setTimeout(() => {
-        document.body.classList.add('is-open');
-        const targetHeight = paperInner.offsetHeight;
-        paperBody.style.height = targetHeight + 'px';
+      // Single shared 3.5s transition on scale, rollers, and paper clip-path
+      requestAnimationFrame(() => {
+        wrapper.classList.add('is-opening');
+      });
 
-        const onUnrollEnd = (e) => {
-          if (e.propertyName !== 'height') return;
-          paperBody.removeEventListener('transitionend', onUnrollEnd);
-          paperBody.style.height = 'auto';
-          wrapper.classList.add('is-open', 'show-content');
-          startPetals();
-        };
-        paperBody.addEventListener('transitionend', onUnrollEnd);
-      }, 260);
+      const onOpenEnd = (e) => {
+        if (e.target !== paperBody || e.propertyName !== 'clip-path') return;
+        paperBody.removeEventListener('transitionend', onOpenEnd);
+        wrapper.classList.add('is-open', 'show-content');
+        startPetals();
+      };
+      paperBody.addEventListener('transitionend', onOpenEnd);
     }
 
-    wrapper.addEventListener('click', () => {
-      if (!opened) openScroll();
-    });
-
-    tapHint.addEventListener('click', () => {
-      if (!opened) openScroll();
-    });
-
+    wrapper.addEventListener('click', openScroll);
+    tapHint.addEventListener('click', openScroll);
     wrapper.addEventListener('keydown', (e) => {
-      if (!opened && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         openScroll();
       }
@@ -789,15 +860,35 @@
 
     musicBtn.addEventListener('click', toggleAudio);
 
-    // Instant open preview for screenshot testing (?open=1)
-    if (window.location.search.includes('open=1')) {
-      opened = true;
-      wrapper.classList.remove('closed');
-      wrapper.classList.add('is-fading', 'is-open', 'show-content');
-      tapHint.classList.add('hidden-hint');
-      document.body.classList.add('is-open');
-      paperBody.style.transition = 'none';
-      paperBody.style.height = 'auto';
+    // Deterministic preview hooks for screenshot testing (?state=mid or ?state=end)
+    const params = new URLSearchParams(window.location.search);
+    const previewState = params.get('state');
+    if (previewState === 'mid' || previewState === 'end') {
+      preloadImages(['top.png', 'paper.png', 'bottom.png', 'ganesh.png']).then(() => {
+        syncPaperOffset();
+        opened = true;
+        wrapper.classList.add('is-ready');
+        wrapper.classList.remove('closed');
+        tapHint.classList.add('hidden-hint');
+        if (previewState === 'mid') {
+          const halfH = paperBody.offsetHeight / 2;
+          wrapper.style.transition = 'none';
+          wrapper.style.transform = 'scale(0.98)';
+          paperBody.style.transition = 'none';
+          paperBody.style.clipPath = 'inset(25% 0 25% 0)';
+          document.querySelector('.top-roller').style.transition = 'none';
+          document.querySelector('.top-roller').style.transform = `translateY(${halfH * 0.5}px)`;
+          document.querySelector('.bottom-roller').style.transition = 'none';
+          document.querySelector('.bottom-roller').style.transform = `translateY(${-halfH * 0.5}px)`;
+          document.querySelector('.silk-tie').style.opacity = '0';
+        } else {
+          wrapper.style.transition = 'none';
+          paperBody.style.transition = 'none';
+          document.querySelector('.top-roller').style.transition = 'none';
+          document.querySelector('.bottom-roller').style.transition = 'none';
+          wrapper.classList.add('is-open', 'show-content');
+        }
+      });
     }
   </script>
 </body>
