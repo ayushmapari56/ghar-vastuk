@@ -510,6 +510,9 @@
   <!-- Falling Petals Layer (kept behind the scroll & text) -->
   <div id="petals-layer" aria-hidden="true"></div>
 
+  <!-- Background Song (place shree-ganeshay.mp3 in this folder) -->
+  <audio id="bg-audio" src="shree-ganeshay.mp3" loop preload="auto"></audio>
+
   <!-- Discreet Marathi Music Toggle -->
   <button id="music-toggle" class="music-toggle" type="button" aria-label="संगीत चालू किंवा बंद करा">
     <span class="music-bars" aria-hidden="true">
@@ -777,12 +780,51 @@
     const stage = document.getElementById('scroll-stage');
     const musicBtn = document.getElementById('music-toggle');
     const musicLabel = document.getElementById('music-label');
+    const bgAudio = document.getElementById('bg-audio');
     const music = new MarathiMusic();
     let opened = false;
+    let usingMp3 = false;
 
     function updateMusicBtn(isPlaying) {
       musicBtn.classList.toggle('playing', isPlaying);
       musicLabel.textContent = isPlaying ? 'संगीत चालू' : 'संगीत बंद';
+    }
+
+    function startAudio() {
+      if (bgAudio) {
+        bgAudio.volume = 0.85;
+        const playPromise = bgAudio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              usingMp3 = true;
+              updateMusicBtn(true);
+            })
+            .catch(() => {
+              // Fallback to built-in devotional instrumental if shree-ganeshay.mp3 is not present
+              usingMp3 = false;
+              music.start();
+              updateMusicBtn(true);
+            });
+          return;
+        }
+      }
+      music.start();
+      updateMusicBtn(true);
+    }
+
+    function toggleAudio() {
+      if (usingMp3 && bgAudio) {
+        if (bgAudio.paused) {
+          bgAudio.play().catch(() => {});
+          updateMusicBtn(true);
+        } else {
+          bgAudio.pause();
+          updateMusicBtn(false);
+        }
+        return;
+      }
+      updateMusicBtn(music.toggle());
     }
 
     function openScroll() {
@@ -795,9 +837,8 @@
       stage.classList.add('is-opening');
       document.body.classList.add('is-open');
 
-      music.start();
+      startAudio();
       musicBtn.classList.add('visible');
-      updateMusicBtn(true);
 
       // After 1.5s unroll completes, fade in sections and start petals
       setTimeout(() => {
@@ -819,9 +860,7 @@
       }
     });
 
-    musicBtn.addEventListener('click', () => {
-      updateMusicBtn(music.toggle());
-    });
+    musicBtn.addEventListener('click', toggleAudio);
 
     if (window.location.search.includes('open=1')) {
       opened = true;
