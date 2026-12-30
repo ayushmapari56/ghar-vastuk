@@ -25,6 +25,7 @@ p{margin-top:16px}
 dl{margin-top:22px;border-top:1px solid #c2922e;padding-top:6px}
 dt{font-family:"Yatra One",serif;color:#a3161f;margin-top:12px}
 a{display:inline-block;margin-top:18px;padding:11px 24px;background:#7a1420;color:#fff6e3;border-radius:30px;text-decoration:none}
+#musicBtn{position:fixed;right:14px;bottom:14px;z-index:50;padding:8px 14px;border:1.5px solid #c2922e;border-radius:30px;background:#7a1420;color:#fff6e3;font-family:"Noto Serif Devanagari",serif;font-size:.82rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -48,6 +49,8 @@ a{display:inline-block;margin-top:18px;padding:11px 24px;background:#7a1420;colo
   <a id="map">नकाशा पहा</a>
 </section>
 </main>
+<audio id="bgAudio" src="audio.mp3" loop preload="auto"></audio>
+<button id="musicBtn" type="button" aria-label="संगीत चालू किंवा बंद करा">🎵 संगीत</button>
 <script>
 // फक्त इथे तुमची माहिती बदला
 const info={date:"27 april 2027",time:"6:30 pm",place:"[ADDRESS]",family:"Pramod and Namrata mapari",map:""};
@@ -58,6 +61,12 @@ for(let i=0;i<15;i++){
   const s=document.createElement("div"); s.className="s"; s.style.animationDelay=-i*0.3+"s";
   s.innerHTML="<i></i>".repeat(i%2?2:4)+"<b></b>"; t.appendChild(s);
 }
+const au=document.getElementById("bgAudio"), mb=document.getElementById("musicBtn");
+function syncBtn(){ mb.textContent = au.paused ? "🔇 संगीत" : "🎵 संगीत चालू"; }
+function startAudio(){ if(au.paused){ au.play().then(syncBtn).catch(()=>{}); } }
+window.addEventListener("load", startAudio);
+document.addEventListener("pointerdown", startAudio, {once:true});
+mb.addEventListener("click", (e)=>{ e.stopPropagation(); if(au.paused) au.play().then(syncBtn).catch(()=>{}); else { au.pause(); syncBtn(); } });
 </script>
 </body>
 </html>
