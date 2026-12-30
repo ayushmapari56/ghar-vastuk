@@ -13,17 +13,11 @@
   />
   <style>
     :root {
-      --wood-dark: #1d0e07;
-      --wood-mid: #3a1f10;
-      --wood-light: #56301a;
       --deep-red: #8f1414;
       --maroon: #4f0c0c;
       --gold-light: #f8df8b;
       --gold-mid: #cfa035;
       --gold-dark: #7a5410;
-      --parchment-top: #f8e8c1;
-      --parchment-mid: #f2d99f;
-      --parchment-edge: #d8b26e;
       --ink: #2c140c;
       --font-heading: 'Yatra One', serif;
       --font-body: 'Noto Serif Devanagari', serif;
@@ -46,31 +40,33 @@
       min-height: 100dvh;
       font-family: var(--font-body);
       color: var(--ink);
+      /* Dark wood with soft warm light in the centre */
       background:
+        radial-gradient(circle at 50% 44%, rgba(145, 84, 38, 0.38) 0%, rgba(48, 23, 11, 0.72) 52%, rgba(16, 7, 3, 0.96) 100%),
         repeating-linear-gradient(
           90deg,
-          rgba(0, 0, 0, 0.08) 0px,
-          rgba(0, 0, 0, 0.08) 2px,
+          rgba(0, 0, 0, 0.1) 0px,
+          rgba(0, 0, 0, 0.1) 2px,
           transparent 2px,
           transparent 14px
         ),
-        radial-gradient(circle at 50% 25%, var(--wood-light) 0%, var(--wood-mid) 45%, var(--wood-dark) 100%);
+        #231108;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 10px 36px;
+      padding: 24px 0 40px;
     }
 
     body.is-open {
       justify-content: flex-start;
-      padding-top: 20px;
+      padding-top: 22px;
     }
 
     /* ======================================================================
-       FALLING FLOWER PETALS (BEHIND SCROLL & TEXT)
+       FALLING PETALS (BEHIND SCROLL & TEXT)
        ====================================================================== */
     #petals-layer {
       position: fixed;
@@ -107,7 +103,7 @@
     }
 
     /* ======================================================================
-       DISCREET MUSIC TOGGLE (VISIBLE AFTER OPENING)
+       MUSIC TOGGLE
        ====================================================================== */
     .music-toggle {
       position: fixed;
@@ -120,12 +116,12 @@
       padding: 7px 13px;
       border-radius: 999px;
       border: 1.5px solid var(--gold-mid);
-      background: rgba(29, 14, 7, 0.9);
+      background: rgba(25, 11, 5, 0.9);
       color: var(--gold-light);
       font-family: var(--font-body);
       font-size: 0.8rem;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     }
 
     .music-toggle.visible {
@@ -158,242 +154,189 @@
     }
 
     /* ======================================================================
-       3-PART SCROLL WRAPPER
+       REAL-IMAGE 3-PART SCROLL: top.png + paper.png + bottom.png
        ====================================================================== */
-    .scroll-stage {
+    .scroll-wrapper {
       position: relative;
       z-index: 10;
-      width: 100%;
-      min-width: 0;
-      max-width: 460px;
+      width: min(92vw, 420px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: transform 0.6s ease;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.68));
     }
 
-    .scroll-stage.closed {
+    .scroll-wrapper.closed {
       cursor: pointer;
     }
 
-    /* ======================================================================
-       PART 1 & PART 3: GOLDEN ROLLERS (FIXED ASPECT, NEVER DISTORTED)
-       ====================================================================== */
-    .scroll-roller {
-      position: relative;
-      z-index: 14;
+    .roller-img {
+      display: block;
       width: 100%;
-      height: 44px;
+      height: auto;
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
       user-select: none;
-    }
-
-    .roller-cap {
-      width: 26px;
-      height: 38px;
-      flex-shrink: 0;
-      background: linear-gradient(
-        180deg,
-        #5e3e09 0%,
-        #cfa035 22%,
-        #fae294 45%,
-        #b68221 75%,
-        #4a2f06 100%
-      );
-      border: 1px solid #3c2505;
-    }
-
-    .roller-cap.left {
-      border-radius: 10px 3px 3px 10px;
-      margin-right: -2px;
-      box-shadow: inset -3px 0 5px rgba(0, 0, 0, 0.35);
-    }
-
-    .roller-cap.right {
-      border-radius: 3px 10px 10px 3px;
-      margin-left: -2px;
-      box-shadow: inset 3px 0 5px rgba(0, 0, 0, 0.35);
-    }
-
-    .roller-bar {
-      position: relative;
-      flex: 1;
-      height: 44px;
-      border-radius: 16px;
-      background: linear-gradient(
-        180deg,
-        #8a6116 0%,
-        #e5bc5c 18%,
-        #fcf0c2 44%,
-        #d4a23b 76%,
-        #6e4a0d 100%
-      );
-      border-top: 1px solid #fff7d6;
-      border-bottom: 2px solid #4c3108;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-    }
-
-    .roller-ring {
-      width: 8px;
-      height: 44px;
-      background: linear-gradient(
-        180deg,
-        #5c3c09 0%,
-        #f8df8b 45%,
-        #8a5d13 100%
-      );
-      border-left: 1px solid rgba(70, 42, 6, 0.6);
-      border-right: 1px solid rgba(70, 42, 6, 0.6);
-      opacity: 0.85;
+      pointer-events: none;
     }
 
     /* ======================================================================
-       RED RIBBON & TAP PROMPT (CLOSED STATE)
+       THIN RED SILK RIBBON & WAX SEAL (WHERE ROLLERS MEET)
        ====================================================================== */
-    .ribbon-overlay {
+    .silk-tie {
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 20;
-      width: 88%;
+      width: 94%;
       display: flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: center;
       pointer-events: none;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
-    .ribbon-band {
-      width: 100%;
-      padding: 9px 14px;
-      background: linear-gradient(90deg, #630b0b 0%, #9c1616 50%, #630b0b 100%);
-      border-top: 1.5px solid var(--gold-light);
-      border-bottom: 1.5px solid var(--gold-light);
-      border-radius: 6px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-      text-align: center;
+    .silk-ribbon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(
+        180deg,
+        #b82222 0%,
+        #8c0e0e 45%,
+        #5e0707 100%
+      );
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 195, 195, 0.35);
     }
 
-    .ribbon-prompt {
-      color: #fff3d1;
+    .wax-seal {
+      position: relative;
+      z-index: 2;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c92626 0%, #8f1111 55%, #590606 100%);
+      border: 2px solid rgba(212, 160, 48, 0.72);
+      box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.6),
+        inset 0 2px 4px rgba(255, 180, 180, 0.28),
+        inset 0 -3px 6px rgba(40, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wax-seal-inner {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 223, 139, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
       font-family: var(--font-heading);
-      font-size: clamp(0.95rem, 4vw, 1.15rem);
-      letter-spacing: 0.02em;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      font-size: 1.35rem;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
 
-    .scroll-stage.is-opening .ribbon-overlay,
-    .scroll-stage.is-open .ribbon-overlay {
+    .scroll-wrapper.is-fading .silk-tie,
+    .scroll-wrapper.is-open .silk-tie {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.86);
+      transform: translate(-50%, -50%) scale(0.88);
+    }
+
+    /* Gently pulsing tap text below closed scroll */
+    .tap-hint {
+      position: relative;
+      z-index: 10;
+      margin-top: 18px;
+      color: var(--gold-light);
+      font-size: 0.94rem;
+      letter-spacing: 0.02em;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      animation: gentlePulse 2.2s ease-in-out infinite;
+      transition: opacity 0.35s ease;
+      cursor: pointer;
+    }
+
+    .tap-hint.hidden-hint {
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        opacity: 0.62;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.03);
+      }
     }
 
     /* ======================================================================
-       PART 2: PARCHMENT BODY (UNROLLS SMOOTHLY IN 1.5s)
+       MIDDLE PAPER BODY (paper.png, GROWS FROM 0 IN 1.8s ease-in-out)
        ====================================================================== */
-    .parchment-body {
-      position: relative;
-      z-index: 10;
-      width: calc(100% - 28px);
-      min-width: 0;
-      margin: -8px 0;
-      background:
-        radial-gradient(circle at 50% 28%, rgba(255, 250, 232, 0.65) 0%, transparent 65%),
-        linear-gradient(180deg, var(--parchment-top) 0%, var(--parchment-mid) 55%, var(--parchment-edge) 100%);
-      box-shadow:
-        inset 14px 0 22px -12px rgba(105, 62, 16, 0.55),
-        inset -14px 0 22px -12px rgba(105, 62, 16, 0.55),
-        inset 0 16px 20px -12px rgba(90, 50, 12, 0.45),
-        inset 0 -16px 20px -12px rgba(90, 50, 12, 0.45),
-        0 14px 32px rgba(0, 0, 0, 0.55);
-      border-left: 2px solid rgba(145, 96, 36, 0.55);
-      border-right: 2px solid rgba(145, 96, 36, 0.55);
-
-      /* Closed state: 0 height so rollers touch */
-      max-height: 0;
-      padding-top: 0;
-      padding-bottom: 0;
-      opacity: 0;
+    .paper-body {
+      width: 100%;
+      height: 0;
       overflow: hidden;
-      transition:
-        max-height 1.5s cubic-bezier(0.22, 1, 0.36, 1),
-        padding-top 1.5s cubic-bezier(0.22, 1, 0.36, 1),
-        padding-bottom 1.5s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.65s ease;
+      background-image: url('paper.png');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      transition: height 1.8s ease-in-out;
     }
 
-    .scroll-stage.is-opening .parchment-body,
-    .scroll-stage.is-open .parchment-body {
-      max-height: 2200px;
-      padding-top: 28px;
-      padding-bottom: 28px;
-      opacity: 1;
-    }
-
-    /* Once unrolled, remove max-height cap so long content never clips */
-    .scroll-stage.is-open .parchment-body {
-      max-height: none;
-      overflow: visible;
-    }
-
-    /* Decorative Inner Gold Border Frame */
-    .parchment-frame {
-      width: 92%;
-      min-width: 0;
-      margin: 0 auto;
-      padding: 16px 8px;
-      border: 1.5px solid rgba(143, 20, 20, 0.28);
-      outline: 1px solid rgba(207, 160, 53, 0.45);
-      outline-offset: 4px;
-      border-radius: 4px;
+    .paper-inner {
+      width: 100%;
+      padding: 28px 18% 32px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
-    /* Staggered Section Fade-In */
+    /* Section-by-section fade-in after unroll */
     .section-item {
-      width: 94%;
-      max-width: 96%;
-      min-width: 0;
-      overflow-wrap: break-word;
+      width: 100%;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      transform: translateY(8px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
     }
 
-    .scroll-stage.is-open .section-item {
+    .scroll-wrapper.show-content .section-item {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .scroll-stage.is-open .section-item:nth-child(1)  { transition-delay: 0.05s; }
-    .scroll-stage.is-open .section-item:nth-child(2)  { transition-delay: 0.18s; }
-    .scroll-stage.is-open .section-item:nth-child(3)  { transition-delay: 0.30s; }
-    .scroll-stage.is-open .section-item:nth-child(4)  { transition-delay: 0.42s; }
-    .scroll-stage.is-open .section-item:nth-child(5)  { transition-delay: 0.54s; }
-    .scroll-stage.is-open .section-item:nth-child(6)  { transition-delay: 0.66s; }
-    .scroll-stage.is-open .section-item:nth-child(7)  { transition-delay: 0.78s; }
-    .scroll-stage.is-open .section-item:nth-child(8)  { transition-delay: 0.88s; }
-    .scroll-stage.is-open .section-item:nth-child(9)  { transition-delay: 0.98s; }
-    .scroll-stage.is-open .section-item:nth-child(10) { transition-delay: 1.08s; }
+    .scroll-wrapper.show-content .section-item:nth-child(1)  { transition-delay: 0.05s; }
+    .scroll-wrapper.show-content .section-item:nth-child(2)  { transition-delay: 0.16s; }
+    .scroll-wrapper.show-content .section-item:nth-child(3)  { transition-delay: 0.27s; }
+    .scroll-wrapper.show-content .section-item:nth-child(4)  { transition-delay: 0.38s; }
+    .scroll-wrapper.show-content .section-item:nth-child(5)  { transition-delay: 0.49s; }
+    .scroll-wrapper.show-content .section-item:nth-child(6)  { transition-delay: 0.60s; }
+    .scroll-wrapper.show-content .section-item:nth-child(7)  { transition-delay: 0.71s; }
+    .scroll-wrapper.show-content .section-item:nth-child(8)  { transition-delay: 0.82s; }
+    .scroll-wrapper.show-content .section-item:nth-child(9)  { transition-delay: 0.93s; }
+    .scroll-wrapper.show-content .section-item:nth-child(10) { transition-delay: 1.04s; }
 
     /* ======================================================================
-       TYPOGRAPHY & CONTENT ELEMENTS (IN EXACT ORDER)
+       TYPOGRAPHY & CONTENT ELEMENTS (EXACT ORDER)
        ====================================================================== */
     .ganesh-namah {
       font-family: var(--font-heading);
-      font-size: clamp(0.98rem, 3.8vw, 1.15rem);
+      font-size: clamp(0.96rem, 3.8vw, 1.12rem);
       color: var(--maroon);
       letter-spacing: 0.02em;
     }
@@ -404,7 +347,7 @@
     }
 
     .ganesh-img {
-      width: clamp(110px, 34vw, 150px);
+      width: clamp(106px, 32vw, 138px);
       height: auto;
       display: block;
       mix-blend-mode: multiply;
@@ -413,44 +356,44 @@
     }
 
     .shloka-verse {
-      font-size: clamp(0.8rem, 3.1vw, 0.96rem);
+      font-size: clamp(0.82rem, 3.1vw, 0.95rem);
       font-weight: 600;
       color: var(--maroon);
-      line-height: 1.6;
+      line-height: 1.58;
     }
 
     .sasneh-label {
       font-family: var(--font-heading);
-      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+      font-size: clamp(1.06rem, 4.2vw, 1.26rem);
       color: var(--deep-red);
       padding-top: 2px;
     }
 
     .main-heading {
       font-family: var(--font-heading);
-      font-size: clamp(1.42rem, 6vw, 2.2rem);
+      font-size: clamp(1.3rem, 5.2vw, 1.85rem);
       line-height: 1.24;
       color: var(--deep-red);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
     .shubh-message {
-      font-size: clamp(0.92rem, 3.5vw, 1.04rem);
+      font-size: clamp(0.88rem, 3.4vw, 1rem);
       font-weight: 600;
       color: var(--ink);
-      line-height: 1.6;
+      line-height: 1.58;
     }
 
     .ornament-rule {
       width: 72%;
       height: 1.5px;
-      margin: 2px auto 0;
+      margin: 0 auto;
       background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
     }
 
     .detail-line {
-      font-size: clamp(0.92rem, 3.5vw, 1.04rem);
-      line-height: 1.6;
+      font-size: clamp(0.88rem, 3.4vw, 1rem);
+      line-height: 1.58;
       color: var(--ink);
     }
 
@@ -463,18 +406,18 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .map-btn {
       display: inline-block;
-      padding: 9px 22px;
+      padding: 8px 22px;
       border-radius: 999px;
       background: linear-gradient(135deg, var(--deep-red) 0%, var(--maroon) 100%);
       border: 1.5px solid var(--gold-mid);
       color: #fff4d4;
       font-family: var(--font-body);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       text-decoration: none;
       box-shadow: 0 4px 12px rgba(79, 12, 12, 0.35);
@@ -487,27 +430,14 @@
 
     .nimantrak-line {
       font-family: var(--font-heading);
-      font-size: clamp(1.02rem, 4vw, 1.25rem);
+      font-size: clamp(1rem, 4vw, 1.2rem);
       color: var(--maroon);
-      padding-top: 4px;
-    }
-
-    @media (max-width: 400px) {
-      .roller-cap {
-        width: 20px;
-      }
-      .parchment-body {
-        width: calc(100% - 22px);
-      }
-      .parchment-frame {
-        width: 94%;
-        padding: 14px 6px;
-      }
+      padding-top: 2px;
     }
   </style>
 </head>
 <body>
-  <!-- Falling Petals Layer (kept behind the scroll & text) -->
+  <!-- Falling Petals Layer (behind scroll & text) -->
   <div id="petals-layer" aria-hidden="true"></div>
 
   <!-- Background Song (place shree-ganeshay.mp3 in this folder) -->
@@ -522,29 +452,22 @@
   </button>
 
   <!-- ====================================================================
-       3-PART SCROLL: TOP ROLLER + PARCHMENT BODY + BOTTOM ROLLER
+       3-PART REAL IMAGE SCROLL: top.png + paper.png + bottom.png
        ==================================================================== -->
-  <main id="scroll-stage" class="scroll-stage closed" role="button" tabindex="0" aria-label="निमंत्रण उघडण्यासाठी टॅप करा">
-    <!-- PART 1: TOP ROLLER -->
-    <div class="scroll-roller top-roller" aria-hidden="true">
-      <div class="roller-cap left"></div>
-      <div class="roller-bar">
-        <span class="roller-ring"></span>
-        <span class="roller-ring"></span>
-      </div>
-      <div class="roller-cap right"></div>
-    </div>
+  <main id="scroll-wrapper" class="scroll-wrapper closed" role="button" tabindex="0" aria-label="निमंत्रण उघडण्यासाठी टॅप करा">
+    <img src="top.png" class="roller-img" alt="" aria-hidden="true" />
 
-    <!-- RED RIBBON OVER TOUCHING ROLLERS (DISAPPEARS ON TAP) -->
-    <div class="ribbon-overlay">
-      <div class="ribbon-band">
-        <span class="ribbon-prompt">निमंत्रण उघडण्यासाठी टॅप करा</span>
+    <!-- Thin red silk ribbon & wax seal where rollers meet -->
+    <div class="silk-tie" aria-hidden="true">
+      <div class="silk-ribbon"></div>
+      <div class="wax-seal">
+        <div class="wax-seal-inner">ॐ</div>
       </div>
     </div>
 
-    <!-- PART 2: PARCHMENT BODY -->
-    <section class="parchment-body" aria-label="निमंत्रण पत्रिका">
-      <div class="parchment-frame">
+    <!-- Middle Parchment (paper.png) -->
+    <section id="paper-body" class="paper-body" aria-label="निमंत्रण पत्रिका">
+      <div id="paper-inner" class="paper-inner">
         <p class="section-item ganesh-namah">।। ॐ श्री गणेशाय नमः ।।</p>
 
         <div class="section-item ganesh-wrap">
@@ -602,21 +525,12 @@
       </div>
     </section>
 
-    <!-- PART 3: BOTTOM ROLLER -->
-    <div class="scroll-roller bottom-roller" aria-hidden="true">
-      <div class="roller-cap left"></div>
-      <div class="roller-bar">
-        <span class="roller-ring"></span>
-        <span class="roller-ring"></span>
-      </div>
-      <div class="roller-cap right"></div>
-    </div>
+    <img src="bottom.png" class="roller-img" alt="" aria-hidden="true" />
   </main>
 
+  <p id="tap-hint" class="tap-hint">निमंत्रण उघडण्यासाठी टॅप करा</p>
+
   <script>
-    /* ====================================================================
-       INVITATION DATA (EDIT HERE TO CUSTOMIZE)
-       ==================================================================== */
     const INVITATION_DATA = {
       date: '०६ फेब्रुवारी २०२६, शुक्रवार',
       time: 'सकाळी ०९:०० ते दुपारी ०२:००',
@@ -632,7 +546,7 @@
     document.getElementById('family-name').textContent = INVITATION_DATA.familyName;
 
     /* ====================================================================
-       MARATHI DEVOTIONAL INSTRUMENTAL (RAGA BHUPALI + TANPURA)
+       DEVOTIONAL INSTRUMENTAL FALLBACK (WHEN MP3 IS NOT PRESENT)
        ==================================================================== */
     class MarathiMusic {
       constructor() {
@@ -661,7 +575,6 @@
         if (this.playing) return;
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-
         if (!this.ctx) {
           this.ctx = new AudioCtx();
           this.master = this.ctx.createGain();
@@ -746,7 +659,7 @@
     }
 
     /* ====================================================================
-       FALLING PETALS (FEW, GENTLE, NEVER COVERING TEXT)
+       FALLING PETALS
        ==================================================================== */
     let petalTimer = null;
     function spawnPetal() {
@@ -775,13 +688,17 @@
     }
 
     /* ====================================================================
-       OPENING INTERACTION
+       SCROLL OPENING CHOREOGRAPHY
        ==================================================================== */
-    const stage = document.getElementById('scroll-stage');
+    const wrapper = document.getElementById('scroll-wrapper');
+    const paperBody = document.getElementById('paper-body');
+    const paperInner = document.getElementById('paper-inner');
+    const tapHint = document.getElementById('tap-hint');
     const musicBtn = document.getElementById('music-toggle');
     const musicLabel = document.getElementById('music-label');
     const bgAudio = document.getElementById('bg-audio');
     const music = new MarathiMusic();
+
     let opened = false;
     let usingMp3 = false;
 
@@ -793,19 +710,16 @@
     function startAudio() {
       if (bgAudio) {
         bgAudio.volume = 0.85;
-        const playPromise = bgAudio.play();
-        if (playPromise !== undefined) {
-          playPromise
-            .then(() => {
-              usingMp3 = true;
-              updateMusicBtn(true);
-            })
-            .catch(() => {
-              // Fallback to built-in devotional instrumental if shree-ganeshay.mp3 is not present
-              usingMp3 = false;
-              music.start();
-              updateMusicBtn(true);
-            });
+        const p = bgAudio.play();
+        if (p !== undefined) {
+          p.then(() => {
+            usingMp3 = true;
+            updateMusicBtn(true);
+          }).catch(() => {
+            usingMp3 = false;
+            music.start();
+            updateMusicBtn(true);
+          });
           return;
         }
       }
@@ -831,29 +745,42 @@
       if (opened) return;
       opened = true;
 
-      stage.classList.remove('closed');
-      stage.removeAttribute('role');
-      stage.removeAttribute('tabindex');
-      stage.classList.add('is-opening');
-      document.body.classList.add('is-open');
+      // 1. Seal & ribbon fade out
+      wrapper.classList.remove('closed');
+      wrapper.removeAttribute('role');
+      wrapper.removeAttribute('tabindex');
+      wrapper.classList.add('is-fading');
+      tapHint.classList.add('hidden-hint');
 
       startAudio();
       musicBtn.classList.add('visible');
 
-      // After 1.5s unroll completes, fade in sections and start petals
+      // 2. Paper height grows from 0 over 1.8s ease-in-out, pushing rollers apart
       setTimeout(() => {
-        stage.classList.remove('is-opening');
-        stage.classList.add('is-open');
-        startPetals();
-      }, 1450);
+        document.body.classList.add('is-open');
+        const targetHeight = paperInner.offsetHeight;
+        paperBody.style.height = targetHeight + 'px';
+
+        const onUnrollEnd = (e) => {
+          if (e.propertyName !== 'height') return;
+          paperBody.removeEventListener('transitionend', onUnrollEnd);
+          paperBody.style.height = 'auto';
+          wrapper.classList.add('is-open', 'show-content');
+          startPetals();
+        };
+        paperBody.addEventListener('transitionend', onUnrollEnd);
+      }, 260);
     }
 
-    stage.addEventListener('click', (e) => {
-      if (opened) return;
-      openScroll();
+    wrapper.addEventListener('click', () => {
+      if (!opened) openScroll();
     });
 
-    stage.addEventListener('keydown', (e) => {
+    tapHint.addEventListener('click', () => {
+      if (!opened) openScroll();
+    });
+
+    wrapper.addEventListener('keydown', (e) => {
       if (!opened && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         openScroll();
@@ -862,11 +789,15 @@
 
     musicBtn.addEventListener('click', toggleAudio);
 
+    // Instant open preview for screenshot testing (?open=1)
     if (window.location.search.includes('open=1')) {
       opened = true;
-      stage.classList.remove('closed');
-      stage.classList.add('is-open');
+      wrapper.classList.remove('closed');
+      wrapper.classList.add('is-fading', 'is-open', 'show-content');
+      tapHint.classList.add('hidden-hint');
       document.body.classList.add('is-open');
+      paperBody.style.transition = 'none';
+      paperBody.style.height = 'auto';
     }
   </script>
 </body>
